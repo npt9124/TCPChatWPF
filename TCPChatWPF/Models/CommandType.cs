@@ -8,13 +8,12 @@ namespace TCPChatWPF.Models
 {
     public class CommandType
     {
-        public const string Join = "JOIN";
         public const string RequestSend = "REQT";
         public const string ResponseYes = "RSPY";
         public const string ResponseNo = "RSPN";
-        public const string ChatMessage = "MESSAGE";
-        public const string Ack = "ACK";
+        public const string ChatMessage = "CMSG";
+        public const string Ack = "ACK ";
         public const string Nack = "NACK";
-        public const string Error = "Error";
+        public const string Error = "ERRO";
     }
 }

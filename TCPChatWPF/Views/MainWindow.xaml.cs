@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace TCPChatWPF
+namespace TCPChatWPF.Views
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
