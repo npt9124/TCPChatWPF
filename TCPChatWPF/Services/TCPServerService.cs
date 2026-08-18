@@ -25,25 +25,28 @@ namespace TCPChatWPF.Services
         public event Action<int>? OnClientDisconnected;          
         public event Action<int, string, string>? OnFrameReceived;
 
+
+        public void Start(string ipAddress, int port)
+        {
+            if (IsRunning) return;
+            IPAddress ip = IPAddress.Parse(ipAddress);
+            _listener = new TcpListener(ip, port);
+            _listener.Start();
+            IsRunning = true;
+            _cts = new CancellationTokenSource();
+            Log($"Server đã khởi động tại {ipAddress}:{port}, đang chờ client kết nối...");
+            _ = AcceptClientsAsync(_cts.Token);
+        }
+
         private async Task RejectClientAsync(TcpClient tcpClient)
         {
-            Log(
-                "Đã đủ 2 Client, " +
-                "từ chối kết nối mới.");
+            Log("Đã đủ 2 Client, " + "từ chối kết nối mới.");
 
-
-            try
-            {
                 ProtocolFrame errorFrame =  new ProtocolFrame( CommandType.Error,  "Server full (2/2)");
                 byte[] data = errorFrame.Serialize();
                 NetworkStream stream = tcpClient.GetStream();
                 await stream.WriteAsync(data,0,data.Length);
-            }
-            catch { }
-            finally
-            {
                 tcpClient.Close();
-            }
         }
 
         private ClientSession CreateClientSession(TcpClient tcpClient)
@@ -78,12 +81,9 @@ namespace TCPChatWPF.Services
                     Log(
                         $"Client #{client.Id} " +
                         $"kết nối từ {client.Endpoint}");
-                    OnClientConnected?.Invoke(client.Id,client.Endpoint);
+                        OnClientConnected?.Invoke(client.Id,client.Endpoint);
                     _ = HandleClientAsync(client,token);
                 }
-            }
-            catch (ObjectDisposedException)
-            {
             }
             catch (Exception ex)
             {
@@ -94,22 +94,6 @@ namespace TCPChatWPF.Services
                 }
             }
         }
-
-        public void Start(string ipAddress, int port)
-        {
-            if (IsRunning) return;
-
-            IPAddress ip = IPAddress.Parse(ipAddress);
-            _listener = new TcpListener(ip, port);
-            _listener.Start();
-            IsRunning = true;
-            _cts = new CancellationTokenSource();
-
-            Log($"Server đã khởi động tại {ipAddress}:{port}, đang chờ client kết nối...");
-
-            _ = AcceptClientsAsync(_cts.Token);
-        }
-
         public void Stop()
         {
             if (!IsRunning) return;
@@ -148,7 +132,6 @@ namespace TCPChatWPF.Services
                     }
                 }
             }
-            catch (OperationCanceledException) { }
             catch (Exception ex)
             {
                 Log($"[Client #{client.Id}] Lỗi: {ex.Message}");
@@ -226,20 +209,14 @@ namespace TCPChatWPF.Services
 
         private void CloseClient(ClientSession session)
         {
-            try
-            {
                 session.Stream?.Close();
                 session.TcpClient?.Close();
-            }
-            catch { }
-
             if (_clients.Remove(session))
             {
                 Log($"Client #{session.Id} đã ngắt kết nối.");
                 OnClientDisconnected?.Invoke(session.Id);
             }
         }
-
         private void Log(string msg) => OnLog?.Invoke(msg);
     }
 }

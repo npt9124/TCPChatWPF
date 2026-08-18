@@ -61,8 +61,7 @@ namespace TCPChatWPF.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể khởi động server: {ex.Message}", "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Không thể khởi động server: {ex.Message}", "Lỗi",MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

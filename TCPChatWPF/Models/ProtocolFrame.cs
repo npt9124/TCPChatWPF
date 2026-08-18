@@ -26,8 +26,6 @@ namespace TCPChatWPF.Models
             set => MessageBytes = Encoding.UTF8.GetBytes(value ?? string.Empty);
         }
 
-        public ProtocolFrame() { }
-
         public ProtocolFrame(string command, string message)
         {
             Command = NormalizeCommand(command);
@@ -41,6 +39,27 @@ namespace TCPChatWPF.Models
             return cmd.PadRight(CommandSize);
         }
 
+        public static byte[] ToBigEndian(uint value)
+        {
+            var buf = new byte[4];
+            BinaryPrimitives.WriteUInt32BigEndian(buf, value);
+            return buf;
+        }
+
+        public static byte[] ToBigEndian(ushort value)
+        {
+            var buf = new byte[2];
+            BinaryPrimitives.WriteUInt16BigEndian(buf, value);
+            return buf;
+        }
+        public static ushort CalculateChecksum(byte[] cmdBytes, byte[] msgBytes)
+        {
+            uint sum = 0;
+            foreach (byte b in cmdBytes) sum += b;
+            foreach (byte b in msgBytes) sum += b;
+            return (ushort)(sum % 65536);
+        }
+        // ProtocolFrame => một mảng byte để gửi qua Socket
         public byte[] Serialize()
         {
             byte[] cmdBytes = Encoding.ASCII.GetBytes(NormalizeCommand(Command));
@@ -60,29 +79,6 @@ namespace TCPChatWPF.Models
 
             return ms.ToArray();
         }
-
-        public static ushort CalculateChecksum(byte[] cmdBytes, byte[] msgBytes)
-        {
-            uint sum = 0;
-            foreach (byte b in cmdBytes) sum += b;
-            foreach (byte b in msgBytes) sum += b;
-            return (ushort)(sum % 65536);
-        }
-
-        public static byte[] ToBigEndian(uint value)
-        {
-            var buf = new byte[4];
-            BinaryPrimitives.WriteUInt32BigEndian(buf, value);
-            return buf;
-        }
-
-        public static byte[] ToBigEndian(ushort value) 
-        {
-            var buf = new byte[2];
-            BinaryPrimitives.WriteUInt16BigEndian(buf, value);
-            return buf;
-        }
-
         public static uint FromBigEndianUInt32(byte[] buf, int offset)
         {
             return BinaryPrimitives.ReadUInt32BigEndian(buf.AsSpan(offset, 4));
